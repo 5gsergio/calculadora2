@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retrô com Versículos</title>
+    <style>
+        body {
+            background-color: #353b48;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .calculator {
+            background-color: #9e9e9e; /* Cinza médio */
+            padding: 20px;
+            border: 4px solid #ffffff;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            box-shadow: 15px 15px 30px rgba(0,0,0,0.6);
+            width: 340px;
+            user-select: none;
+            border-radius: 15px; /* Bordas arredondadas na calculadora */
+        }
+
+        /* Caixa do Versículo - Fundo Azul Royal */
+        .verse-container {
+            background-color: #4169E1; /* Royal Blue */
+            border: inset 2px #fff;
+            padding: 8px;
+            margin-bottom: 15px;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-radius: 10px; /* Bordas arredondadas */
+        }
+
+        #verse-text {
+            font-size: 11px;
+            color: #ffffff;
+            font-style: italic;
+            margin: 0;
+            line-height: 1.2;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+
+        #verse-ref {
+            font-size: 10px;
+            font-weight: bold;
+            color: #FFD700;
+            margin-top: 4px;
+            text-align: right;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+
+        #display {
+            background-color: #9ead86; 
+            width: 100%;
+            height: 65px;
+            text-align: right;
+            padding: 10px;
+            font-size: 30px;
+            color: #2c3321;
+            border: inset 4px #808080;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            border-radius: 10px; /* Bordas arredondadas */
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            height: 45px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #c0c0c0;
+            border: 3px solid;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            outline: none;
+            border-radius: 12px; /* Botões arredondados */
+            transition: all 0.05s ease;
+        }
+
+        button:active {
+            border: 3px solid;
+            border-top-color: #808080;
+            border-left-color: #808080;
+            border-right-color: #ffffff;
+            border-bottom-color: #ffffff;
+            transform: translateY(1px);
+        }
+
+        .operator { 
+            background-color: #d1d1d1; 
+            border-radius: 12px;
+        }
+        
+        .clear { 
+            background-color: #ee5253; 
+            color: white; 
+            border-radius: 12px;
+        }
+        
+        .equals { 
+            background-color: #ff9f43; 
+            border-radius: 12px;
+        }
+
+        .footer-clock {
+            margin-top: 20px;
+            background-color: #222;
+            border: inset 3px #808080;
+            padding: 5px;
+            text-align: center;
+            border-radius: 10px; /* Bordas arredondadas */
+        }
+
+        #clock {
+            color: #ff0000;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="verse-container">
+        <p id="verse-text">Carregando palavra...</p>
+        <div id="verse-ref"></div>
+    </div>
+    
+    <div id="display">0</div>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="operator" onclick="backspace()">←</button>
+        <button class="operator" onclick="percentage()">%</button>
+        <button class="operator" onclick="appendOperator('/')">÷</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="appendOperator('*')">×</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="appendOperator('-')">-</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="appendOperator('+')">+</button>
+
+        <button onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+        <button class="equals" onclick="calculate()" style="grid-column: span 2;">ENTER</button>
+    </div>
+
+    <div class="footer-clock">
+        <div id="clock">00:00:00</div>
+    </div>
+</div>
+
+<script>
+    // --- Banco de Versículos ---
+    const verses = [
+        { text: "O Senhor é o meu pastor, nada me faltará.", ref: "Salmos 23:1" },
+        { text: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13" },
+        { text: "No princípio criou Deus o céu e a terra.", ref: "Gênesis 1:1" },
+        { text: "O amor é paciente, o amor é bondoso.", ref: "1 Coríntios 13:4" },
+        { text: "Lâmpada para os meus pés é tua palavra.", ref: "Salmos 119:105" },
+        { text: "Buscai primeiro o Reino de Deus.", ref: "Mateus 6:33" },
+        { text: "Deus é o nosso refúgio e fortaleza.", ref: "Salmos 46:1" },
+        { text: "A alegria do Senhor é a vossa força.", ref: "Neemias 8:10" }
+    ];
+
+    function loadVerse() {
+        const randomIndex = Math.floor(Math.random() * verses.length);
+        const verse = verses[randomIndex];
+        document.getElementById('verse-text').innerText = `"${verse.text}"`;
+        document.getElementById('verse-ref').innerText = verse.ref;
+    }
+
+    // --- Lógica da Calculadora ---
+    let displayElement = document.getElementById('display');
+    let currentInput = '0';
+    let shouldResetDisplay = false;
+
+    function updateDisplay() { displayElement.innerText = currentInput; }
+
+    function appendNumber(number) {
+        if (currentInput === '0' || shouldResetDisplay) {
+            currentInput = number;
+            shouldResetDisplay = false;
+        } else {
+            currentInput += number;
+        }
+        updateDisplay();
+    }
+
+    function appendOperator(op) {
+        if (shouldResetDisplay) shouldResetDisplay = false;
+        const lastChar = currentInput.slice(-1);
+        if (['+', '-', '*', '/'].includes(lastChar)) {
+            currentInput = currentInput.slice(0, -1) + op;
+        } else {
+            currentInput += op;
+        }
+        updateDisplay();
+    }
+
+    function percentage() {
+        try {
+            let value = eval(currentInput);
+            currentInput = (value / 100).toString();
+            updateDisplay();
+        } catch (e) {
+            currentInput = "ERROR";
+            updateDisplay();
+        }
+    }
+
+    function clearDisplay() { currentInput = '0'; updateDisplay(); }
+
+    function backspace() {
+        currentInput = currentInput.toString().slice(0, -1);
+        if (currentInput === '') currentInput = '0';
+        updateDisplay();
+    }
+
+    function calculate() {
+        try {
+            let result = eval(currentInput);
+            currentInput = Number(result.toFixed(8)).toString();
+            shouldResetDisplay = true;
+            updateDisplay();
+        } catch (e) {
+            currentInput = "ERROR";
+            updateDisplay();
+            shouldResetDisplay = true;
+        }
+    }
+
+    // --- Relógio ---
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('pt-BR');
+        document.getElementById('clock').innerText = timeStr;
+    }
+
+    // Inicialização
+    window.onload = () => {
+        loadVerse();
+        setInterval(updateClock, 1000);
+        updateClock();
+    };
+</script>
+
+</body>
+</html>
